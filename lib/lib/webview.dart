@@ -1,5 +1,6 @@
 import 'package:http/http.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:intl/intl.dart';
 
 
 class WebView {
@@ -47,7 +48,8 @@ class WebView {
   static Future<String> request(String url, [Map<String, String>? data, bool debug = false]) async {
     Map<String, String> body = data ?? {};
 
-    body["_csrf"] = _auth["csrf"]!; body["authorizedID"] = _auth["reg"]!;
+    body["_csrf"] = _auth["csrf"]!; body["authorizedID"] = body["registerNumber"]  = _auth["reg"]!;
+    body["x"] = DateFormat("EEE, dd MM yyyy HH:mm:ss 'GMT'").format(.now().toUtc());
     body["nocache"] = "@(new Date().getTime())";
 
     final Map<String, String> headers = {
@@ -61,7 +63,7 @@ class WebView {
 
     final res = await _client.post(Uri.parse(url), body: body, headers: headers);
 
-    if (res.statusCode >= 300) throw Exception("Request failed: $url");
+    if (res.statusCode >= 300) throw Exception("Request failed: (ERR: ${res.statusCode}) $url");
     _last_requested = .now();
     return res.body;
   }

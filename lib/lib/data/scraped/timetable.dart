@@ -122,14 +122,21 @@ class Timetable {
       requests.add(() async {
         final res = await WebView.request(
             "https://vtopcc.vit.ac.in/vtop/processViewAttendanceDetail",
-            { "classId": classId, "slotName": entries[classId]!.slots.join("+") }
+            // { "classId": classId, "slotName": entries[classId]!.slots.join("+") }
+            {
+              "semesterSubId": sem.code,
+              "courseId": "CH_${entries[classId]!.course.target!.code}_00100",
+              "courseType":
+                  entries[classId]!.course.target!.type == "ETL" ?
+                  (entries[classId]!.isLab ? "ELA" : "ETH") : entries[classId]!.course.target!.type
+            }
         );
         final doc = parseHtmlDocument(res);
-        final rows = doc.querySelectorAll('table tbody tr');
+        final rows = doc.querySelectorAll('table#StudentAttendanceDetailDataTable tbody tr');
         for (var row in rows) {
           if (row.children.length == 1) continue;
           final date = DateFormat("yyyyMMdd")
-              .format(DateFormat("dd-MMM-yyyy").parse(row.children[1].text!.trim()));
+              .format(DateFormat("dd-MM-yyyy").parse(row.children[1].text!.trim()));
 
           final od = row.children[4].text!.trim()[0] == "O";
           final present = row.children[4].text!.trim()[0] == "P";
@@ -140,7 +147,7 @@ class Timetable {
           else
             for (int i=0; i < slots; i++) entries[classId]!.absent.add(date);
         }
-      }());
+      }().catchError((err){}));
     }
 
     await Future.wait(requests);
