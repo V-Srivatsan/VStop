@@ -26,8 +26,8 @@ class _LoginFormState extends State<LoginForm> {
   void submitForm() {
     if (!_key.currentState!.saveAndValidate()) return;
     final data = _key.currentState!.value;
-    setState(() { loading = true; error = null; });
     logic.login(data['username'], data['password'], data['captcha']);
+    setState(() { loading = true; error = null; });
   }
 
   @override
